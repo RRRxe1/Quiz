@@ -33,6 +33,14 @@ h1{font-size:1.3rem;margin:0 0 2px;font-weight:800;color:#c2476f}
 .big{font-size:3rem;font-weight:800;text-align:center;color:#d9578a;margin:0}
 .c{text-align:center}
 .rv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f3c1d3}
+.mn{display:block;width:100%;text-align:right;color:var(--tx);font:inherit;cursor:pointer}
+.mn b{display:block;font-size:1.15rem;color:#c2476f}
+.mn span{color:var(--mut);font-size:.92rem}
+.ghost{background:rgba(255,255,255,.92);color:#c2476f;border:1.5px solid #f08fb0}
+.btn:disabled{opacity:.45;cursor:default}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:6px}
+.gdn{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:1.25rem}
+.dim{opacity:.35}
 .hide{display:none}
 </style>
 </head>
@@ -41,7 +49,27 @@ h1{font-size:1.3rem;margin:0 0 2px;font-weight:800;color:#c2476f}
 <div class="card hd"><h1>🌸 اختبار التقنية الرقمية 1</h1>
 <div class="sub">الوحدة الأولى: أساسيات علم أجهزة الحاسب · 20 سؤالاً</div>
 <div class="sub" style="margin-top:4px;font-weight:700;color:#c2476f">إعداد الطالبة: ريفانا ناصر المري</div></div>
-<div id="quiz">
+<div id="home">
+<button class="card mn" onclick="startQuiz()"><b>📝 الاختبار</b><span>20 سؤالاً مع تصحيح فوري وشرح لكل إجابة وتقييم في النهاية</span></button>
+<button class="card mn" onclick="startGame()"><b>🌹 لعبة «حديقة الورد»</b><span>ازرع وردة مع كل إجابة صحيحة. عندك 5 قلوب و15 ثانية لكل سؤال، ولا تخلي الحديقة تذبل!</span></button>
+</div>
+<div id="game" class="hide">
+<div id="gplay">
+<div class="card"><div class="gtop"><span id="gh"></span><span id="gs"></span><span id="gst"></span></div>
+<div class="bar"><i id="gt" style="width:100%"></i></div>
+<div class="meta"><span id="gn"></span><span id="gtm"></span></div></div>
+<div class="card"><span class="tag" id="gtg"></span>
+<div class="q" id="gq"></div>
+<div id="gop"></div>
+<div class="ex hide" id="gex"></div>
+<button class="btn hide" id="gnx">السؤال التالي</button>
+<button class="btn ghost" id="lf" onclick="half()">💡 حذف إجابتين (مرة واحدة)</button>
+<button class="btn ghost" onclick="goHome()">القائمة الرئيسية</button></div>
+<div class="card"><div class="gdn" id="gd"></div></div>
+</div>
+<div id="gres" class="card hide"></div>
+</div>
+<div id="quiz" class="hide">
 <div class="card"><div class="bar"><i id="pb"></i></div>
 <div class="meta"><span id="pn"></span><span id="sc"></span></div></div>
 <div class="card">
@@ -50,6 +78,7 @@ h1{font-size:1.3rem;margin:0 0 2px;font-weight:800;color:#c2476f}
 <div id="op"></div>
 <div class="ex hide" id="ex"></div>
 <button class="btn hide" id="nx">السؤال التالي</button>
+<button class="btn ghost" onclick="goHome()">القائمة الرئيسية</button>
 </div>
 </div>
 <div id="res" class="card hide"></div>
@@ -113,11 +142,38 @@ var h='<div class="c"><p class="big">'+s+' / '+Q.length+'</p><h2>'+g+' · '+p+'%
 var ks=Object.keys(wr);
 if(ks.length){h+='<h3>دروس تحتاج مراجعة</h3>';ks.forEach(function(k){h+='<div class="rv"><span>'+L[k]+'</span><span>'+wr[k]+' خطأ</span></div>'})}
 else h+='<p class="c">ما أخطأت في أي درس. أحسنت.</p>';
-h+='<button class="btn" id="rs">إعادة الاختبار</button>';
+h+='<button class="btn" id="rs">إعادة الاختبار</button><button class="btn ghost" onclick="goHome()">القائمة الرئيسية</button>';
 $("res").innerHTML=h;$("res").classList.remove("hide");
 $("rs").onclick=function(){start(true)};
 }
-start(false);
+var G={tm:null};
+function startQuiz(){$("home").classList.add("hide");start(false)}
+function goHome(){clearInterval(G.tm);["quiz","res","game","gres"].forEach(function(x){$(x).classList.add("hide")});$("home").classList.remove("hide")}
+function prep(q){if(q.o===TF)return q;var ix=sh(q.o.map(function(_,k){return k}));return{l:q.l,q:q.q,e:q.e,o:ix.map(function(k){return q.o[k]}),a:ix.indexOf(q.a)}}
+function startGame(){clearInterval(G.tm);G={q:sh(D).map(prep),i:0,sc:0,lv:5,st:0,t:15,tm:null,lock:false,half:true,gd:[]};
+$("home").classList.add("hide");$("gres").classList.add("hide");$("game").classList.remove("hide");$("gplay").classList.remove("hide");gshow()}
+function gstat(){$("gh").textContent="❤️".repeat(G.lv)+"🖤".repeat(5-G.lv);$("gs").textContent="النقاط: "+G.sc;$("gst").textContent=G.st>1?"🔥 "+G.st:""}
+function ggar(){$("gd").innerHTML=G.q.map(function(_,k){return'<span class="'+(G.gd[k]?"":"dim")+'">'+(G.gd[k]||"🌱")+'</span>'}).join("")}
+function gshow(){var q=G.q[G.i];G.lock=false;G.t=15;gstat();ggar();
+$("gn").textContent="السؤال "+(G.i+1)+" من "+G.q.length;$("gtg").textContent=L[q.l];$("gq").textContent=q.q;
+$("gex").classList.add("hide");$("gnx").classList.add("hide");$("lf").disabled=!G.half||q.o===TF;
+var h=$("gop");h.innerHTML="";q.o.forEach(function(t,k){var b=document.createElement("button");b.className="o";b.textContent=t;b.onclick=function(){gpick(k)};h.appendChild(b)});
+$("gt").style.width="100%";$("gtm").textContent="15 ث";
+clearInterval(G.tm);G.tm=setInterval(function(){G.t-=0.1;if(G.t<=0){G.t=0;gpick(-1)}$("gt").style.width=(G.t/15*100)+"%";$("gtm").textContent=Math.ceil(G.t)+" ث"},100)}
+function gpick(k){if(G.lock)return;G.lock=true;clearInterval(G.tm);var q=G.q[G.i],bs=$("gop").children,m;
+for(var j=0;j<bs.length;j++)bs[j].disabled=true;bs[q.a].classList.add("ok");$("lf").disabled=true;
+if(k==q.a){var pts=100+Math.ceil(G.t)*5+G.st*20;G.sc+=pts;G.st++;G.gd[G.i]="🌹";m="إجابة صحيحة +"+pts+". "}
+else{if(k>=0)bs[k].classList.add("no");G.lv--;G.st=0;G.gd[G.i]="🥀";m=(k<0?"انتهى الوقت. ":"إجابة خاطئة. ")}
+gstat();ggar();$("gex").textContent=m+q.e;$("gex").classList.remove("hide");
+$("gnx").textContent=(G.lv<=0||G.i>=G.q.length-1)?"عرض النتيجة":"السؤال التالي";$("gnx").classList.remove("hide")}
+function half(){var q=G.q[G.i];if(!G.half||G.lock||q.o===TF)return;G.half=false;$("lf").disabled=true;var bs=$("gop").children,w=[];
+for(var k=0;k<bs.length;k++)if(k!=q.a)w.push(k);sh(w).slice(0,2).forEach(function(k){bs[k].style.display="none"})}
+$("gnx").onclick=function(){if(G.lv<=0||G.i>=G.q.length-1)gend();else{G.i++;gshow()}};
+function gend(){clearInterval(G.tm);$("gplay").classList.add("hide");var r=G.gd.filter(function(x){return x=="🌹"}).length,b=0,nb=false;
+try{b=+localStorage.getItem("dtq_best")||0;if(G.sc>b){localStorage.setItem("dtq_best",G.sc);b=G.sc;nb=true}}catch(e){b=G.sc}
+var t=G.lv<=0?"ذبلت الحديقة 🥀":(r>=17?"حديقة مزهرة 🌹":"حديقة جميلة 🌷");
+$("gres").innerHTML='<div class="c"><h2>'+t+'</h2><p class="big">'+G.sc+'</p><div>نقطة'+(nb?" · رقم قياسي جديد ⭐":"")+'</div><p>ورود مزروعة: '+r+' من '+G.q.length+'<br>أفضل نتيجة: '+b+'</p></div><div class="gdn">'+$("gd").innerHTML+'</div><button class="btn" onclick="startGame()">العب مرة ثانية</button><button class="btn ghost" onclick="goHome()">القائمة الرئيسية</button>';
+$("gres").classList.remove("hide")}
 </script>
 </body>
 </html>
